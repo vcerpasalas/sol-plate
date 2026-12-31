@@ -39,17 +39,29 @@ cost per meal = grams to buy x price per kg / 1000
 
 The planner looks for the most varied week that fits the budget. If no week fits, it shows the lowest-cost one and the amount missing.
 
+## Prices and how to update them
+
+The starting prices are estimates chosen for the demo. They do not come from an official source or a specific market.
+
+**You can already use your own prices.** Tap **Add my prices** on the first screen or open **Prices**, then change the price per kilo of any food. The plan and the shopping list are recalculated.
+
+Planned improvements:
+
+1. Add real prices from a market in Arequipa, with the date and place where they were collected
+2. Show an "updated on" date next to each price
+3. Read receipts, or use the prices published by Midagri (the Ministry of Agrarian Development and Irrigation of Peru) if they cover the user's city
+
 ## Privacy and limits
 
 - There is no login or server. Data stays in your browser.
-- Prices are sample values. Replace them with the prices you pay.
+- The starting prices are estimates, not current market prices.
 - Costs cover ingredients only. Oil, seasoning and cooking gas are not included.
 - The app has not been tested in a pilot.
 - SolPlate offers general guidance. It is not medical or financial advice and does not replace a nutrition professional.
 
 ## Next steps
 
-- Read receipts to update prices
+- Bring in real and dated local prices, as described above
 - Turn a nutritionist's notes into plan preferences
 - Run a pilot in Arequipa with nutritionists and users
 
