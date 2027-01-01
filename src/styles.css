@@ -220,3 +220,23 @@ select#rise-food{margin:6px 0 16px}
 .based-on{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
 .small-btn{width:auto;padding:12px 16px;font-size:.92rem}
 .card>:last-child{margin-bottom:0}
+
+/* Breathing room: header strip, focus rings and links under buttons */
+.top{padding:14px 0 22px}
+.locale{gap:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline-width:2px;outline-offset:2px}
+.switch button:focus-visible{outline-offset:-5px;outline-color:currentColor}
+.switch button:first-child{border-radius:99px 0 0 99px}.switch button:last-child{border-radius:0 99px 99px 0}
+.inline-input:focus-within{border-color:var(--ink)}.inline-input input:focus-visible{outline:none}
+.inline-input.bad:focus-within{border-color:var(--short)}
+.link.center{margin-top:10px}
+.stepper-ctrl{flex:none}.stepper-ctrl output{min-width:36px}
+
+/* Very small phones */
+@media (max-width:359px){
+  .card{padding:16px 14px}
+  .day-strip{gap:4px}.day-chip{font-size:.8rem}.day-chip .day-today{font-size:.55rem;letter-spacing:0}
+  .row{gap:8px;font-size:.95rem}.row-cost{min-width:66px}
+  .price-row{grid-template-columns:minmax(0,1fr) 128px}
+  .portion-row{grid-template-columns:1fr 1fr}.portion-row>span:first-child{grid-column:1/-1}
+}
