@@ -99,5 +99,5 @@ I built the structure, screens, design and first calculations in **Fulminare**. 
 
 ## Versions
 
-- **[Submitted version](https://github.com/vcerpasalas/sol-plate/tree/submitted).** Sent to the YEL Winter Cohort on December 31, 2026. The demo video shows this version.
+- **[Submitted version](https://github.com/vcerpasalas/sol-plate/tree/5cb4c19f7b46d97ff79b6768311727ad414c5782).** Sent to the YEL Winter Cohort on December 31, 2026. The demo video shows this version.
 - **Current version.** Updated after the submission with the salary start, both languages and countries, the spending summary, a simpler price screen and realistic shopping amounts.
