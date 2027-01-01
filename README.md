@@ -6,7 +6,7 @@ SolPlate is a weekly meal planner that starts from your salary. It turns a balan
 
 **Live app:** https://vcerpasalas.github.io/sol-plate/
 
-By **Valeria Cerpa Salas**, Arequipa, Peru. Made for the Youth Economy Lab Winter Cohort 2026/27, Track F, Idea to Investor.
+By **Valeria Cerpa Salas**. Made for the Youth Economy Lab Winter Cohort 2026/27, Track F, Idea to Investor.
 
 | Start with your salary | See where the money goes | Plan the week |
 |:---:|:---:|:---:|
