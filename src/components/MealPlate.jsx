@@ -195,12 +195,18 @@ export default function MealPlate({ parts, size = 280, label }) {
           </g>
         )
       })}
-      {sections.length > 1 && sections.map((sec) => {
-        const [x, y] = at(sec.from, R + 3)
-        return <g key={sec.group}><path d={`M${C} ${C} L${x} ${y}`} stroke={INK} strokeWidth="11" opacity=".35" /><path d={`M${C} ${C} L${x} ${y}`} stroke="#fff" strokeWidth="9" /></g>
-      })}
-      <circle cx={C} cy={C} r="4.5" fill="#fff" />
-      <circle cx={C} cy={C} r={R} fill="none" stroke={INK} strokeWidth="1.5" opacity=".5" />
+      {/* Dividers: every dark edge first, then every white line, all clipped to the food circle. */}
+      <clipPath id={`${uid}-rim`}><circle cx={C} cy={C} r={R} /></clipPath>
+      {sections.length > 1 && (
+        <g clipPath={`url(#${uid}-rim)`} strokeLinecap="butt">
+          {[[INK, 9.6], ['#fff', 7]].map(([color, width]) => sections.map((sec) => {
+            const [x, y] = at(sec.from, R + 6)
+            return <path key={color + sec.group} d={`M${C} ${C} L${x.toFixed(2)} ${y.toFixed(2)}`} stroke={color} strokeWidth={width} />
+          }))}
+          <circle cx={C} cy={C} r="3.5" fill="#fff" />
+        </g>
+      )}
+      <circle cx={C} cy={C} r={R} fill="none" stroke={INK} strokeWidth="2.2" />
     </svg>
   )
 }

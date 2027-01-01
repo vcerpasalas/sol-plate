@@ -1,124 +1,105 @@
-// Starting values, sample user, and localStorage helpers.
+// Foods, starting values for each country, and saved data.
 
-// English names for the Peruvian foods above. Shown first, with the Spanish name smaller.
-export const EN_NAME = {
-  'v-zanahoria': 'Carrot', 'v-zapallo': 'Pumpkin', 'v-espinaca': 'Spinach', 'v-tomate': 'Tomato',
-  'v-cebolla': 'Onion', 'v-brocoli': 'Broccoli', 'v-vainita': 'Green beans', 'v-repollo': 'Cabbage',
-  'p-huevo': 'Egg', 'p-pollo': 'Chicken breast', 'p-caballa': 'Canned mackerel', 'p-lentejas': 'Lentils (dried)',
-  'p-frijoles': 'Beans (dried)', 'p-higado': 'Beef liver', 'p-carne': 'Ground beef',
-  'p-bonito': 'Fresh bonito', 'p-cerdo': 'Lean pork', 'p-pavita': 'Turkey',
-  'c-arroz': 'Rice', 'c-papa': 'Potato', 'c-camote': 'Sweet potato', 'c-quinua': 'Quinoa',
-  'c-fideos': 'Noodles', 'c-choclo': 'Corn on the cob', 'c-yuca': 'Cassava',
+// Quarter-plate grams are for one person. Carbohydrates are raw weight.
+// PE and US are estimated prices per kilo, in soles and US dollars. They are starting points, not market data.
+const FOODS = [
+  ['v-zanahoria', 'veg', 100, 10, 3.5, 2.4],
+  ['v-zapallo', 'veg', 100, 30, 3, 3.3],
+  ['v-espinaca', 'veg', 80, 25, 7, 8.8],
+  ['v-tomate', 'veg', 80, 5, 5, 4.4],
+  ['v-cebolla', 'veg', 50, 10, 3.5, 2.6],
+  ['v-brocoli', 'veg', 100, 30, 9, 5],
+  ['v-vainita', 'veg', 100, 10, 6, 5.5],
+  ['v-repollo', 'veg', 100, 15, 3, 2],
+  ['p-huevo', 'protein', 100, 10, 12, 5.5],
+  ['p-pollo', 'protein', 100, 10, 16, 8],
+  ['p-caballa', 'protein', 100, 0, 24, 9.5],
+  ['p-higado', 'protein', 100, 10, 12, 7],
+  ['p-carne', 'protein', 100, 10, 28, 13],
+  ['p-bonito', 'protein', 100, 15, 18, 15],
+  ['p-cerdo', 'protein', 100, 10, 22, 9],
+  ['p-pavita', 'protein', 100, 10, 20, 11],
+  // Beans and lentils take the place of rice or potato on the plate.
+  ['p-lentejas', 'carb', 60, 3, 7, 4],
+  ['p-frijoles', 'carb', 60, 3, 8, 4],
+  ['c-arroz', 'carb', 50, 0, 4.5, 2.2],
+  ['c-papa', 'carb', 120, 15, 3, 2.2],
+  ['c-camote', 'carb', 120, 20, 3.5, 2.8],
+  ['c-quinua', 'carb', 45, 0, 12, 9],
+  ['c-fideos', 'carb', 50, 0, 5.5, 3],
+  ['c-choclo', 'carb', 120, 40, 6, 3.5],
+  ['c-yuca', 'carb', 120, 30, 3, 4],
+].map(([id, group, quarterG, waste, PE, US]) => ({ id, group, quarterG, waste, start: { PE, US } }))
+
+export const COUNTRIES = {
+  PE: { symbol: 'S/', space: '\u00a0', unit: 'kg', gramsPerUnit: 1000 },
+  US: { symbol: '$', space: '', unit: 'lb', gramsPerUnit: 453.6 },
 }
-
-// Plain-text label, e.g. "Carrot · zanahoria", for dropdowns and chips. Falls back to the saved name.
-export const foodLabel = (f) => {
-  const { en, es } = foodParts(f)
-  return es ? `${en} · ${es}` : en
-}
-
-// English first, Peruvian name second. The app shows the second one smaller.
-export const foodParts = (f) => {
-  const en = EN_NAME[f.id]
-  if (!en) return { en: f.name, es: '' }
-  return { en, es: f.name.charAt(0).toLowerCase() + f.name.slice(1) }
-}
-
-export const STORAGE_KEY = 'solplate.v1'
-
-// Sample values, replace with your own. Quarter-plate grams are per person; carbs are raw weight.
-export const DEFAULT_FOODS = [
-  // Vegetables
-  { id: 'v-zanahoria', group: 'veg', name: 'Zanahoria', price: 3.5, quarterG: 100, waste: 10 },
-  { id: 'v-zapallo', group: 'veg', name: 'Zapallo', price: 3.0, quarterG: 100, waste: 30 },
-  { id: 'v-espinaca', group: 'veg', name: 'Espinaca', price: 7.0, quarterG: 80, waste: 25 },
-  { id: 'v-tomate', group: 'veg', name: 'Tomate', price: 5.0, quarterG: 80, waste: 5 },
-  { id: 'v-cebolla', group: 'veg', name: 'Cebolla', price: 3.5, quarterG: 50, waste: 10 },
-  { id: 'v-brocoli', group: 'veg', name: 'Brócoli', price: 9.0, quarterG: 100, waste: 30 },
-  { id: 'v-vainita', group: 'veg', name: 'Vainita', price: 6.0, quarterG: 100, waste: 10 },
-  { id: 'v-repollo', group: 'veg', name: 'Repollo', price: 3.0, quarterG: 100, waste: 15 },
-  // Proteins
-  { id: 'p-huevo', group: 'protein', name: 'Huevo', price: 12.0, quarterG: 100, waste: 10 },
-  { id: 'p-pollo', group: 'protein', name: 'Pollo (pechuga)', price: 16.0, quarterG: 100, waste: 10 },
-  { id: 'p-caballa', group: 'protein', name: 'Caballa en lata', price: 24.0, quarterG: 100, waste: 0 },
-  { id: 'p-higado', group: 'protein', name: 'Hígado de res', price: 12.0, quarterG: 100, waste: 10 },
-  { id: 'p-carne', group: 'protein', name: 'Carne molida de res', price: 28.0, quarterG: 100, waste: 10 },
-  { id: 'p-bonito', group: 'protein', name: 'Bonito fresco', price: 18.0, quarterG: 100, waste: 15 },
-  { id: 'p-cerdo', group: 'protein', name: 'Cerdo magro', price: 22.0, quarterG: 100, waste: 10 },
-  { id: 'p-pavita', group: 'protein', name: 'Pavita', price: 20.0, quarterG: 100, waste: 10 },
-  // Carbohydrates (raw weight). Beans and lentils take this place on the plate, instead of rice or potato.
-  { id: 'p-lentejas', group: 'carb', name: 'Lentejas (secas)', price: 7.0, quarterG: 60, waste: 3 },
-  { id: 'p-frijoles', group: 'carb', name: 'Frijoles (secos)', price: 8.0, quarterG: 60, waste: 3 },
-  { id: 'c-arroz', group: 'carb', name: 'Arroz', price: 4.5, quarterG: 50, waste: 0 },
-  { id: 'c-papa', group: 'carb', name: 'Papa', price: 3.0, quarterG: 120, waste: 15 },
-  { id: 'c-camote', group: 'carb', name: 'Camote', price: 3.5, quarterG: 120, waste: 20 },
-  { id: 'c-quinua', group: 'carb', name: 'Quinua', price: 12.0, quarterG: 45, waste: 0 },
-  { id: 'c-fideos', group: 'carb', name: 'Fideos', price: 5.5, quarterG: 50, waste: 0 },
-  { id: 'c-choclo', group: 'carb', name: 'Choclo', price: 6.0, quarterG: 120, waste: 40 },
-  { id: 'c-yuca', group: 'carb', name: 'Yuca', price: 3.0, quarterG: 120, waste: 30 },
-]
-
-// Weekly main-meal budget shown on the first screen until the user changes it.
-export const DEFAULT_WEEKLY = 110
-
 export const DEFAULT_PLATE = { veg: 50, protein: 25, carb: 25 }
+export const SPLIT_KEYS = ['food', 'home', 'transport', 'savings']
+export const MAX_FOOD_SHARE = 60
+
+// Example amounts, so the first screen already shows an answer. salarySet turns true once the person types their own.
+const startMoney = () => ({
+  PE: { salary: 2000, salarySet: false, split: { food: 25, home: 35, transport: 20, savings: 20 } },
+  US: { salary: 3000, salarySet: false, split: { food: 15, home: 45, transport: 20, savings: 20 } },
+})
 
 export function emptyData() {
   return {
-    incomes: [{ id: 'i1', label: 'Salary', amount: '' }],
-    fixed: [],
-    foodBudget: '',
-    weeklyBudget: DEFAULT_WEEKLY,
-    breakfastSnacks: '',
+    version: 2,
+    lang: 'en',
+    country: 'PE',
+    money: startMoney(),
+    prices: { PE: {}, US: {} }, // only the prices the person changed, per kilo
+    portions: {}, // only the grams or waste the person changed
     people: 1,
     mealsPerDay: 2,
     plate: { ...DEFAULT_PLATE },
-    foods: DEFAULT_FOODS.map((f) => ({ ...f, sample: true })),
     excluded: [],
     swaps: {},
     ticks: {},
     planSeed: 0,
-    isSample: false,
+    setupDone: false,
   }
 }
 
-export function sampleData() {
-  return {
-    ...emptyData(),
-    incomes: [
-      { id: 'i1', label: 'Salary (planilla)', amount: 2400 },
-      { id: 'i2', label: 'Freelance (monthly average)', amount: 900 },
-    ],
-    fixed: [
-      { id: 'f1', label: 'Room rent', amount: 900 },
-      { id: 'f2', label: 'Transport', amount: 180 },
-      { id: 'f3', label: 'Internet and phone', amount: 120 },
-    ],
-    foodBudget: 700,
-    breakfastSnacks: 220,
-    people: 1,
-    mealsPerDay: 2,
-    isSample: true,
-  }
+// Saved data plus what the calculations need for the chosen country.
+export function viewOf(d) {
+  const { salary, salarySet, split } = d.money[d.country]
+  const own = d.prices[d.country]
+  const foods = FOODS.map(({ start, ...f }) => ({ ...f, ...d.portions[f.id], price: own[f.id] ?? start[d.country], sample: own[f.id] === undefined }))
+  return { ...d, salary, salarySet, split, foods }
 }
 
-// Keeps data saved by earlier versions working: adds new foods and moves beans and lentils to their new group.
-function upgrade(d) {
-  const saved = new Map((d.foods || []).map((f) => [f.id, f]))
-  const foods = DEFAULT_FOODS.map((f) => {
-    const old = saved.get(f.id)
-    if (!old) return { ...f, sample: true }
-    return old.sample || old.group !== f.group ? { ...f, price: old.price, sample: !!old.sample } : { ...f, ...old }
-  })
-  return { ...emptyData(), ...d, foods, weeklyBudget: d.weeklyBudget ?? DEFAULT_WEEKLY }
+const KEY = 'solplate.v2'
+const OLD_KEY = 'solplate.v1'
+
+// Keeps what people saved in the first version.
+function fromV1(old) {
+  const d = emptyData()
+  const num = (v) => Number(String(v ?? '').replace(',', '.')) || 0
+  const income = (old.incomes || []).reduce((a, i) => a + num(i.amount), 0)
+  const monthly = num(old.foodBudget) || num(old.weeklyBudget) * 4.33
+  if (income >= 100) {
+    d.money.PE.salary = income
+    d.money.PE.salarySet = true
+    if (monthly > 0) d.money.PE.split.food = Math.min(MAX_FOOD_SHARE, Math.max(5, Math.round((monthly / income) * 100)))
+  }
+  for (const f of old.foods || []) if (!f.sample && f.price > 0) d.prices.PE[f.id] = f.price
+  for (const k of ['people', 'mealsPerDay', 'plate', 'excluded', 'planSeed']) if (old[k] != null) d[k] = old[k]
+  return d
 }
 
 export function loadData() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const d = JSON.parse(raw)
-    return d && d.incomes ? upgrade(d) : null
+    const raw = localStorage.getItem(KEY)
+    if (raw) {
+      const d = JSON.parse(raw)
+      if (d?.version === 2) return { ...emptyData(), ...d }
+    }
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null')
+    return old?.incomes ? fromV1(old) : null
   } catch {
     return null
   }
@@ -126,16 +107,16 @@ export function loadData() {
 
 export function saveData(d) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(d))
-    return true
+    localStorage.setItem(KEY, JSON.stringify(d))
   } catch {
-    return false
+    /* private mode: the app still works, it just does not remember */
   }
 }
 
 export function clearData() {
   try {
-    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(KEY)
+    localStorage.removeItem(OLD_KEY)
   } catch {
     /* ignore */
   }

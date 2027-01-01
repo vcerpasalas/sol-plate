@@ -2,7 +2,7 @@
 
 **Eat well on the salary you have.**
 
-SolPlate is a weekly meal planner that fits a food budget. It turns a balanced plate into a plan and a shopping list priced in Peruvian soles.
+SolPlate is a weekly meal planner that starts from your salary. It turns a balanced plate into a plan and a shopping list you can pay for, in English or Spanish and in Peruvian soles or US dollars.
 
 ### [Open the live app](https://vcerpasalas.github.io/sol-plate/)
 
@@ -10,40 +10,48 @@ https://vcerpasalas.github.io/sol-plate/
 
 By **Valeria Cerpa Salas**, Arequipa, Peru. Made for the Youth Economy Lab Winter Cohort 2026/27, Track F, Idea to Investor.
 
-| Start with a budget | See today's plate | Plan the week |
+| Start with your salary | See where the money goes | Plan the week |
 |:---:|:---:|:---:|
-| <img src="screenshots/start.png" width="250" alt="First screen with the weekly cost and a budget slider"> | <img src="screenshots/home.png" width="250" alt="Home screen with an illustrated plate and its shares"> | <img src="screenshots/plan.png" width="250" alt="Weekly plan with a day selector and a meal plate"> |
-| **Swap a food** | **Shop with a list** | **Test a price rise** |
-| <img src="screenshots/swap.png" width="250" alt="Swap options with the new weekly cost of each one"> | <img src="screenshots/shopping.png" width="250" alt="Shopping list with amounts, prices and check boxes"> | <img src="screenshots/prices.png" width="250" alt="Price rise test for chicken with a suggested swap"> |
+| <img src="screenshots/start.png" width="250" alt="First screen with the salary, the food share and the weekly cost"> | <img src="screenshots/summary.png" width="250" alt="Summary with the cost of vegetables, protein and carbohydrates"> | <img src="screenshots/plan.png" width="250" alt="Weekly plan with a day selector and a meal plate"> |
+| **Split your salary** | **Shop with a list** | **Use it in Spanish** |
+| <img src="screenshots/salary.png" width="250" alt="Salary split between meals, housing, transport and savings"> | <img src="screenshots/shopping.png" width="250" alt="Shopping list with amounts, prices and check boxes"> | <img src="screenshots/spanish.png" width="250" alt="The summary screen in Spanish"> |
 
 ## The problem
 
 I left a visit to my nutritionist knowing what belonged on my plate, but not how to make my salary cover it. The gap is common. About 34% of people in Peru could not afford a healthy diet in 2022, according to a CGIAR nutrition profile.
 
+## How to use it
+
+1. Type your monthly salary and choose how much goes to main meals.
+2. See right away if a balanced week fits. If it does not, SolPlate shows the gap and the share of your salary that would cover it.
+3. Tap **Plan my week**, swap what you do not like and take the shopping list with you.
+
 ## What it does
 
-- **Budget check.** Compares the cost of a balanced week with the money available. If the budget is too low, it shows the gap and never suggests smaller portions or skipped meals.
+- **Salary first.** Shows the food budget by month and by week, and lets you split the rest between housing, transport and savings.
 - **Balanced plate.** Uses half vegetables, a quarter protein and a quarter carbohydrates, based on guidance from the Ministry of Health of Peru. The shares can be changed.
+- **Where the money goes.** Compares what each part of the plate costs with the space it takes, so you know where a swap helps most.
 - **Weekly variety.** Aims for fish, beans or lentils and at least three vegetable colors a day, with limits on red meat and repeated proteins.
-- **Swaps.** Shows the new weekly cost of each option before you choose.
-- **Allergies and dislikes.** Excluded foods never appear in the plan or the swaps.
-- **Shopping list.** Lists amounts and costs, with items you can check off.
+- **Swaps, allergies and dislikes.** Shows the new weekly cost before you choose. Foods you leave out never appear.
+- **Realistic shopping list.** Rounds to amounts shops sell, such as ¼ kg, 6 eggs or 2 cans.
 - **Price rise test.** Shows what happens to the week when one food becomes more expensive.
+- **Two languages and two countries.** English or Spanish, with soles and kilos for Peru or dollars and pounds for the United States.
 
 ## How the cost is calculated
 
 ```
-grams to buy  = quarter-plate grams x (plate share / 25) / (1 - waste)
-cost per meal = grams to buy x price per kg / 1000
+weekly budget = salary x food share / 4.33
+grams needed  = quarter-plate grams x (plate share / 25) / (1 - waste)
+weekly cost   = amounts to buy, rounded to what is sold, x price
 ```
 
-The planner looks for the most varied week that fits the budget. If no week fits, it shows the lowest-cost one and the amount missing.
+The planner looks for the most varied week that fits the budget and keeps the list short. If no week fits, it shows the lowest-cost one and the amount missing. It never suggests smaller portions or skipped meals.
 
 ## Prices and how to update them
 
-The starting prices are estimates chosen for the demo. They do not come from an official source or a specific market.
+The starting prices for both countries are estimates chosen for the demo. They do not come from an official source or a specific market.
 
-**You can already use your own prices.** Tap **Add my prices** on the first screen or open **Prices**, then change the price per kilo of any food. The plan and the shopping list are recalculated.
+**You can already use your own prices.** Open **Prices** and change the price of any food. The plan and the shopping list are recalculated.
 
 Planned improvements:
 
@@ -78,12 +86,18 @@ npm run build    # write the site to docs/
 
 | Path | Contents |
 |---|---|
-| `src/lib/calc.js` | Budget, costs, weekly planner and price test |
-| `src/lib/meals.js` | Food swaps and meal titles |
-| `src/lib/data.js` | Food list, sample prices and saved data |
+| `src/lib/calc.js` | Budget, costs, weekly planner, shopping list and price test |
+| `src/lib/meals.js` | Food swaps |
+| `src/lib/data.js` | Food list, estimated prices by country and saved data |
+| `src/lib/i18n.js` | English and Spanish texts, money and amounts |
 | `src/components/MealPlate.jsx` | Illustrated plate |
 | `tests/` | Planner tests |
 
 ## How it was built
 
 I built the structure, screens, design and first calculations in **Fulminare**. The final corrections were made with **Claude**, including the budget fix, the meal variety rules and the plate drawings. The [original Fulminare version](https://fulmina.re/site/solplate-ayqd) is still online.
+
+## Versions
+
+- **[Submitted version](https://github.com/vcerpasalas/sol-plate/tree/submitted).** Sent to the YEL Winter Cohort on December 31, 2026. The demo video shows this version.
+- **Current version.** Updated after the submission with the salary start, both languages and countries, the spending summary, a simpler price screen and realistic shopping amounts.

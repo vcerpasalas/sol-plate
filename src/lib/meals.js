@@ -1,6 +1,5 @@
 // Meal-level changes on top of the calculated plan: tap-to-swap and the price of each swap.
 import * as C from './calc.js'
-import { foodParts } from './data.js'
 
 // Index of today in a Monday-first week (Mon = 0 ... Sun = 6).
 export const todayIndex = () => (new Date().getDay() + 6) % 7
@@ -29,10 +28,10 @@ export function applySwaps(data, base) {
 }
 
 function reasonFor(role, f, slot) {
-  if (role === 'veg' && f.id === C.ONION_ID) return 'Onion only as the second vegetable'
-  if (C.GROUP_OF[role] === 'veg') return 'Already on this plate'
-  if (role === 'carb' && C.isLegume(slot.protein.id)) return 'This meal already has beans or lentils'
-  return 'Weekly limit reached'
+  if (role === 'veg' && f.id === C.ONION_ID) return 'onion'
+  if (C.GROUP_OF[role] === 'veg') return 'same'
+  if (role === 'carb' && C.isLegume(slot.protein.id)) return 'legume'
+  return 'limit'
 }
 
 // Every food that could take this place, with the new week total. Allowed foods first, then cheapest first.
@@ -48,11 +47,4 @@ export function swapOptions(data, plan, i, role) {
       return { food: f, ok, reason: ok ? '' : reasonFor(role, f, slot), weekly, delta: weekly - plan.weekly, cost: C.foodCost(data, f, role) }
     })
     .sort((a, b) => b.ok - a.ok || a.cost - b.cost)
-}
-
-// Natural meal title, e.g. "Chicken with lentils, carrot and spinach".
-const short = (f) => foodParts(f).en.replace(/\s*\(.*?\)/g, '').replace(/ (breast|on the cob)$/, '').toLowerCase()
-export function mealTitle(s) {
-  const p = short(s.protein)
-  return `${p.charAt(0).toUpperCase()}${p.slice(1)} with ${short(s.carb)}, ${short(s.veg)} and ${short(s.veg2)}`
 }

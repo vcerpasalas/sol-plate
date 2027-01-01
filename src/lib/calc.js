@@ -6,7 +6,6 @@ export const ONION_ID = 'v-cebolla'
 export const LIMITS = { protein: 4, canned: 2, red: 1, legumes: 3 }
 export const GOALS = { fish: 2, legumes: 2, colors: 3 }
 export const GROUPS = ['veg', 'protein', 'carb']
-export const GROUP_LABEL = { veg: 'Vegetables', protein: 'Protein', carb: 'Carbohydrates' }
 export const ROLES = ['veg', 'veg2', 'protein', 'carb']
 export const GROUP_OF = { veg: 'veg', veg2: 'veg', protein: 'protein', carb: 'carb' }
 
@@ -21,28 +20,33 @@ export const VEG_COLOR = {
   'v-vainita': 'green', 'v-tomate': 'red', 'v-cebolla': 'purple', 'v-repollo': 'white',
 }
 
-export const toNum = (v) => {
-  if (typeof v === 'number') return v
-  if (v === '' || v == null) return NaN
-  return parseFloat(String(v).replace(',', '.'))
+// Reads an amount typed by a person: "2200", "2,200", "2.200", "S/ 2,200.50" and "2200,50" all work.
+export function parseMoney(text) {
+  const t = String(text ?? '').replace(/[^\d.,]/g, '')
+  if (!/\d/.test(t)) return NaN
+  const dec = t.match(/[.,](\d{1,2})$/)
+  const whole = (dec ? t.slice(0, -dec[0].length) : t).replace(/[.,]/g, '') || '0'
+  return Number(whole + (dec ? '.' + dec[1] : ''))
 }
 
-// The weekly main-meal budget comes from the monthly food budget when there is one,
-// and from the weekly amount chosen on the first screen when there is not.
+// What the salary leaves for main meals. data.split holds percentages of the salary.
 export function budgetTotals(data) {
-  const income = data.incomes.reduce((a, i) => a + (toNum(i.amount) || 0), 0)
-  const fixed = data.fixed.reduce((a, i) => a + (toNum(i.amount) || 0), 0)
-  const foodBudget = toNum(data.foodBudget) || 0
-  const breakfastSnacks = toNum(data.breakfastSnacks) || 0
-  const fromMonthly = foodBudget > 0
-  const weeklyBudget = fromMonthly ? (foodBudget - breakfastSnacks) / WEEKS_PER_MONTH : toNum(data.weeklyBudget) || 0
-  const mainMonthly = weeklyBudget * WEEKS_PER_MONTH
-  const spend = fromMonthly ? foodBudget : mainMonthly
-  return {
-    income, fixed, leftover: income - fixed, foodBudget, breakfastSnacks, fromMonthly,
-    mainMonthly, weeklyBudget, foodShare: income > 0 ? spend / income : 0,
-  }
+  const salary = data.salary > 0 ? data.salary : 0
+  const monthlyFood = (salary * data.split.food) / 100
+  return { salary, monthlyFood, weeklyBudget: monthlyFood / WEEKS_PER_MONTH }
 }
+
+// How each food is sold: eggs by unit, mackerel by can, the rest by weight.
+const DRY = new Set(['c-arroz', 'c-quinua', 'c-fideos', 'p-lentejas', 'p-frijoles'])
+export const LB = 453.6
+export function buyUnit(food, country) {
+  if (food.id === 'p-huevo') return { kind: 'egg', grams: 60 }
+  if (food.id === 'p-caballa') return { kind: 'can', grams: 170 }
+  if (country === 'US') return { kind: 'lb', grams: DRY.has(food.id) ? LB : LB / 2 }
+  return { kind: 'kg', grams: 250 }
+}
+// Units to buy. Up to a tenth of a unit short is fine: nobody buys another quarter kilo for 20 grams.
+export const unitsToBuy = (grams, unit) => Math.max(1, Math.ceil(grams / unit.grams - 0.1))
 
 // Plate share (%) one food takes. Two different vegetables share the vegetable share equally.
 export function shareOf(data, group) {
@@ -106,7 +110,7 @@ export function violations(slots) {
   return n
 }
 
-// The weekly variety goals, with what this week reaches.
+// The weekly variety goals, with what this week reaches. The screens add the words.
 export function weekGoals(slots, mealsPerDay) {
   const fish = countRole(slots, 'protein', (id) => FISH.has(id))
   const red = countRole(slots, 'protein', (id) => RED.has(id))
@@ -114,10 +118,10 @@ export function weekGoals(slots, mealsPerDay) {
   const target = Math.min(GOALS.colors, mealsPerDay * VEG_PER_MEAL)
   const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => colorsOfDay(slots, d, mealsPerDay).length >= target).length
   return [
-    { id: 'fish', label: 'Fish', goal: `at least ${GOALS.fish} meals`, value: `${fish}`, met: fish >= GOALS.fish },
-    { id: 'legumes', label: 'Beans or lentils', goal: `at least ${GOALS.legumes} meals`, value: `${legumes}`, met: legumes >= GOALS.legumes },
-    { id: 'red', label: 'Red meat', goal: `${LIMITS.red} meal at most`, value: `${red}`, met: red <= LIMITS.red },
-    { id: 'colors', label: `${target} vegetable colors a day`, goal: 'every day', value: `${days} of 7 days`, met: days === 7 },
+    { id: 'fish', value: fish, goal: GOALS.fish, met: fish >= GOALS.fish },
+    { id: 'legumes', value: legumes, goal: GOALS.legumes, met: legumes >= GOALS.legumes },
+    { id: 'red', value: red, goal: LIMITS.red, met: red <= LIMITS.red },
+    { id: 'colors', value: days, goal: target, met: days === 7 },
   ]
 }
 
@@ -148,6 +152,9 @@ const pick = (list, score) => {
   return best
 }
 
+// The most different foods to buy in a week, so the list stays short. Limits and goals can still add one.
+const BASKET = { veg: 6, protein: 5, carb: 5 }
+
 // Build one week, meal by meal. costWeight 0 looks only for variety; a very large one looks only for low cost.
 export function buildPlan(data, costWeight = 0, seed = 0, useGoals = true) {
   const M = data.mealsPerDay
@@ -155,14 +162,14 @@ export function buildPlan(data, costWeight = 0, seed = 0, useGoals = true) {
   const pool = poolsFor(data)
   const firsts = pool.veg.filter((f) => f.id !== ONION_ID)
   if (!firsts.length || pool.veg.length < VEG_PER_MEAL) {
-    return { error: 'Each meal needs two different vegetables, and onion can only be the second one. Remove an exclusion to add a vegetable.' }
+    return { error: 'veg' }
   }
   if (!pool.animal.length && !pool.legumes.length) {
-    return { error: 'There is no protein left to plan with. Remove an exclusion or check your food list.' }
+    return { error: 'protein' }
   }
   const plainCarbs = pool.carb.filter((f) => !isLegume(f.id))
   if (!pool.carb.length || (!plainCarbs.length && !pool.animal.length)) {
-    return { error: 'There is no carbohydrate left to plan with. Remove an exclusion or check your food list.' }
+    return { error: 'carb' }
   }
 
   const fishSlots = useGoals ? [1 * M, 4 * M + (M - 1)] : []
@@ -173,6 +180,12 @@ export function buildPlan(data, costWeight = 0, seed = 0, useGoals = true) {
   let canned = 0
   let legumeCarbs = 0
   const slots = []
+  const basket = { veg: new Set(), protein: new Set(), carb: new Set() }
+  const keepShort = (list, group) => {
+    if (basket[group].size < BASKET[group]) return list
+    const known = list.filter((f) => basket[group].has(f.id))
+    return known.length ? known : list
+  }
 
   for (let s = 0; s < N; s++) {
     const day = Math.floor(s / M)
@@ -190,20 +203,24 @@ export function buildPlan(data, costWeight = 0, seed = 0, useGoals = true) {
     }
     // Too few animal proteins allowed: beans and lentils step in. With none of those, a limit has to give.
     if (!proteins.length) proteins = pool.legumes.length && plainCarbs.length ? pool.legumes : pool.animal
-    const protein = pick(proteins, score('protein'))
+    const protein = pick(keepShort(proteins, 'protein'), score('protein'))
 
     let carbs = isLegume(protein.id) || legumeCarbs >= LIMITS.legumes ? plainCarbs : pool.carb
     if (legumeSlots.includes(s) && carbs !== plainCarbs && pool.legumes.length) carbs = pool.legumes
     if (!carbs.length) carbs = pool.carb
-    const carb = pick(carbs, score('carb'))
+    const carb = pick(keepShort(carbs, 'carb'), score('carb'))
 
     const today = new Set(colorsOfDay(slots, day, M))
     const colorBonus = (f) => (costWeight > 50 || today.has(VEG_COLOR[f.id]) ? 0 : -14)
-    const veg = pick(firsts, (f) => score('veg')(f) + colorBonus(f))
+    const veg = pick(keepShort(firsts, 'veg'), (f) => score('veg')(f) + colorBonus(f))
     today.add(VEG_COLOR[veg.id])
-    const veg2 = pick(pool.veg.filter((f) => f.id !== veg.id), (f) => score('veg2')(f) + colorBonus(f))
+    basket.veg.add(veg.id)
+    const veg2 = pick(keepShort(pool.veg.filter((f) => f.id !== veg.id), 'veg'), (f) => score('veg2')(f) + colorBonus(f))
 
     for (const f of [veg, veg2, protein, carb]) { uses[f.id] = (uses[f.id] || 0) + 1; last[f.id] = day }
+    basket.veg.add(veg2.id)
+    basket.protein.add(protein.id)
+    basket.carb.add(carb.id)
     if (RED.has(protein.id)) red++
     if (CANNED.has(protein.id)) canned++
     if (isLegume(carb.id)) legumeCarbs++
@@ -212,10 +229,9 @@ export function buildPlan(data, costWeight = 0, seed = 0, useGoals = true) {
   return summarize(data, slots)
 }
 
-// Week totals from a list of meals.
+// Week totals from a list of meals. The weekly cost is what you pay at the market, in amounts that are really sold.
 export function summarize(data, slots) {
-  const perPerson = slots.reduce((a, s) => a + s.total, 0)
-  return { slots, perPerson, weekly: perPerson * data.people }
+  return { slots, weekly: shoppingList(data, slots).total }
 }
 
 // Adds everything the screens need: gap, uses, shopping list and goals.
@@ -226,49 +242,64 @@ export function finishPlan(data, plan, weeklyBudget) {
     gap: plan.weekly - weeklyBudget, // positive = over budget
     covered: plan.weekly <= weeklyBudget,
     uses: countUses(plan.slots),
-    shopping: shoppingList(plan, data),
+    shopping: shoppingList(data, plan.slots),
     goals: weekGoals(plan.slots, data.mealsPerDay),
   }
 }
 
-// The most varied week that fits the budget; if none fits, the lowest-cost one.
-export const COST_WEIGHTS = [0, 1, 2, 4, 8, 16, 40, 120, 600]
-const LOWEST_COST = 1e6
 // The lowest-cost week lists the same meals in a row. Same meals and cost, spread across the days.
 const spread = (p) => {
   const n = p.slots.length
   const step = [5, 4, 3].find((k) => n % k !== 0 && (k !== 4 || n % 2 !== 0)) || 1
   return { ...p, slots: p.slots.map((_, i) => p.slots[(i * step) % n]) }
 }
+
+// The most varied week that fits the budget; if none fits, the lowest-cost one.
+// Each cost weight is tried with a few mixes, keeping the cheapest one that reaches the most goals.
+export const COST_WEIGHTS = [0, 1, 2, 4, 8, 16, 40, 120, 600]
+const LOWEST_COST = 1e6
+const MIXES = [0, 101, 202, 303]
 export function makePlan(data, seed = 0) {
   const { weeklyBudget } = budgetTotals(data)
-  const varied = buildPlan(data, 0, seed)
-  if (varied.error) return { ...varied, weeklyBudget }
-  const cheapest = spread(buildPlan(data, LOWEST_COST, seed, false))
-  let chosen = null
-  for (const w of COST_WEIGHTS) {
-    const p = w === 0 ? varied : buildPlan(data, w, seed)
-    if (p.weekly <= weeklyBudget) { chosen = p; break }
-  }
-  const usingCheapest = !chosen
-  return finishPlan(data, { ...(chosen || cheapest), cheapestWeekly: cheapest.weekly, variedWeekly: varied.weekly, usingCheapest }, weeklyBudget)
+  const first = buildPlan(data, 0, seed)
+  if (first.error) return { ...first, weeklyBudget }
+  const missed = (p) => weekGoals(p.slots, data.mealsPerDay).filter((g) => !g.met).length
+  const unit = data.country === 'US' ? 3 : 1 // dollars weigh more than soles
+  const steps = COST_WEIGHTS.map((w) =>
+    MIXES.map((m) => buildPlan(data, w * unit, seed + m)).sort((a, b) => missed(a) - missed(b) || violations(a.slots) - violations(b.slots) || a.weekly - b.weekly))
+  const all = [...steps.flat(), spread(buildPlan(data, LOWEST_COST, seed, false))]
+  const cheapest = all.reduce((a, p) => (p.weekly < a.weekly ? p : a))
+  const chosen = steps.flat().find((p) => p.weekly <= weeklyBudget)
+  return finishPlan(data, { ...(chosen || cheapest), cheapestWeekly: cheapest.weekly, usingCheapest: !chosen }, weeklyBudget)
 }
 
-export function shoppingList(plan, data) {
+// Everything to buy for the week. grams is what the meals use; units and cost are what you pay for.
+export function shoppingList(data, slots) {
   const acc = new Map()
-  for (const s of plan.slots) {
+  for (const s of slots) {
     for (const r of ROLES) {
       const f = s[r]
-      const row = acc.get(f.id) || { food: f, uses: 0, grams: 0, cost: 0 }
-      const grams = gramsPerMeal(f, shareOf(data, GROUP_OF[r])) * data.people
+      const row = acc.get(f.id) || { food: f, uses: 0, grams: 0 }
       row.uses++
-      row.grams += grams
-      row.cost += (grams * f.price) / 1000
+      row.grams += gramsPerMeal(f, shareOf(data, GROUP_OF[r])) * data.people
       acc.set(f.id, row)
     }
   }
-  const rows = data.foods.filter((f) => acc.has(f.id)).map((f) => acc.get(f.id))
+  const rows = data.foods.filter((f) => acc.has(f.id)).map((f) => {
+    const row = acc.get(f.id)
+    const unit = buyUnit(row.food, data.country)
+    const units = unitsToBuy(row.grams, unit)
+    return { ...row, unit, units, cost: (units * unit.grams * row.food.price) / 1000 }
+  })
   return { rows, total: rows.reduce((a, r) => a + r.cost, 0) }
+}
+
+// Where the food money goes, by part of the plate.
+export function spendByGroup(shopping) {
+  return GROUPS.map((group) => {
+    const cost = shopping.rows.filter((r) => r.food.group === group).reduce((a, r) => a + r.cost, 0)
+    return { group, cost, share: shopping.total > 0 ? cost / shopping.total : 0 }
+  })
 }
 
 // Replace one food with another in every meal of the week.
@@ -287,7 +318,7 @@ export function priceShock(data, plan, foodId, pct) {
   const shocked = replaceFood(data, plan.slots, foodId, { ...food, price: food.price * (1 + pct / 100) })
   const newWeekly = summarize(data, shocked).weekly
   let swap = null
-  if (uses > 0) {
+  if (uses > 0 && pct > 0) {
     const limit = violations(plan.slots)
     for (const a of data.foods) {
       if (a.group !== food.group || a.id === foodId || data.excluded.includes(a.id)) continue
@@ -301,10 +332,3 @@ export function priceShock(data, plan, foodId, pct) {
   }
   return { food, uses, newWeekly, swap, extra: newWeekly - plan.weekly }
 }
-
-export const fmtS = (n) => {
-  if (!Number.isFinite(n)) return 'S/ –'
-  return 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-}
-export const fmtG = (g) => (g >= 1000 ? (g / 1000).toFixed(2).replace(/\.?0+$/, '') + ' kg' : Math.round(g) + ' g')
-export const fmtPct = (x) => Math.round(x * 100) + '%'
