@@ -61,6 +61,7 @@ export function emptyData() {
     ticks: {},
     planSeed: 0,
     setupDone: false,
+    tourDone: false,
   }
 }
 

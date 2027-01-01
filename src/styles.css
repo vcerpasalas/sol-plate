@@ -203,3 +203,15 @@ select#rise-food{margin:6px 0 16px}
 @media (max-width:359px){.locale select{max-width:92px}.brand span{display:none}}
 /* Group colors last, so they win over the border shorthand above. */
 .list-head.g-veg,.spend .g-veg{border-left-color:var(--green)}.list-head.g-protein,.spend .g-protein{border-left-color:var(--red)}.list-head.g-carb,.spend .g-carb{border-left-color:var(--yellow)}
+
+/* Way back to the summary */
+.to-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:18px 0 0;padding:14px 16px;border:1.5px solid var(--ink);border-radius:14px;background:#FFF6DB;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.to-summary strong{white-space:nowrap}
+
+/* Guided tour: the page is dimmed except for one part */
+.tour{position:fixed;inset:0;z-index:20}
+.tour-spot{position:fixed;border-radius:18px;border:3px solid var(--yellow);box-shadow:0 0 0 200vmax rgba(40,16,44,.72);transition:top .2s,height .2s}
+.tour-card{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:#fff;border-radius:18px;padding:16px 18px 18px}
+.tour-card h2{font-size:1.35rem;margin:4px 0}.tour-card p{margin:0 0 14px}
+.tour-top{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.tour-actions{display:flex;gap:10px}.tour-actions .btn{flex:1}

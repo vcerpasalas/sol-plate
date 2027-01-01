@@ -92,6 +92,16 @@ const en = {
   cantPlan: "We can't plan your week yet", fix: 'Change allergies and dislikes',
   errors: { veg: 'Each meal needs two different vegetables, and onion can only be the second one. Put one vegetable back.', protein: 'There is no protein left to plan with. Put one back.', carb: 'There is no carbohydrate left to plan with. Put one back.' },
   numberError: (a, b) => `Type a number from ${a} to ${b}.`,
+  backToSummary: (p) => `Food takes ${p}% of your salary`, seeSummary: 'See summary',
+  tourAgain: 'How does it work?', tourStep: (a, b) => `${a} of ${b}`, tourNext: 'Next', tourBack: 'Back', tourSkip: 'Skip', tourDone: 'Got it',
+  tour: [
+    ['Your week is ready', 'Pick a day to see its meals.'],
+    ['Change what you do not like', 'Tap a food. You see the new cost before you choose.'],
+    ['Take the list with you', 'Check off each food as you buy it.'],
+    ['Use your own prices', 'Type what you really pay. The week updates by itself.'],
+    ['Split your salary', 'Move the sliders to decide how much goes to food.'],
+    ['Come back to the summary', 'Here you see how much of your salary goes to food.'],
+  ],
 }
 
 const es = {
@@ -159,6 +169,16 @@ const es = {
   cantPlan: 'Todavía no podemos planear tu semana', fix: 'Cambiar alergias y gustos',
   errors: { veg: 'Cada comida necesita dos verduras distintas y la cebolla solo puede ser la segunda. Vuelve a incluir una verdura.', protein: 'No queda ninguna proteína para planear. Vuelve a incluir una.', carb: 'No queda ningún carbohidrato para planear. Vuelve a incluir uno.' },
   numberError: (a, b) => `Escribe un número de ${a} a ${b}.`,
+  backToSummary: (p) => `Tu comida usa el ${p}% de tu sueldo`, seeSummary: 'Ver resumen',
+  tourAgain: '¿Cómo funciona?', tourStep: (a, b) => `${a} de ${b}`, tourNext: 'Siguiente', tourBack: 'Atrás', tourSkip: 'Saltar', tourDone: 'Entendido',
+  tour: [
+    ['Tu semana está lista', 'Elige un día para ver sus comidas.'],
+    ['Cambia lo que no te gusta', 'Toca un alimento. Ves el nuevo costo antes de elegir.'],
+    ['Lleva tu lista', 'Marca cada alimento cuando lo compres.'],
+    ['Pon tus precios', 'Escribe lo que pagas de verdad. La semana se actualiza sola.'],
+    ['Reparte tu sueldo', 'Mueve las barras para decidir cuánto va a comida.'],
+    ['Vuelve al resumen', 'Aquí ves cuánto de tu sueldo se va en comida.'],
+  ],
 }
 
 export const WORDS = { en, es }

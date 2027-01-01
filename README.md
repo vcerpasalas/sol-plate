@@ -24,7 +24,8 @@ I left a visit to my nutritionist knowing what belonged on my plate, but not how
 
 1. Type your monthly salary and choose how much goes to main meals.
 2. See right away if a balanced week fits. If it does not, SolPlate shows the gap and the share of your salary that would cover it.
-3. Tap **Plan my week**, swap what you do not like and take the shopping list with you.
+3. Tap **Plan my week**. A six-step tour shows you around the first time, and you can skip it.
+4. Swap what you do not like, take the shopping list with you and return to the summary to see how much of your salary goes to food.
 
 ## What it does
 
@@ -95,9 +96,4 @@ npm run build    # write the site to docs/
 
 ## How it was built
 
-I built the structure, screens, design and first calculations in **Fulminare**. The final corrections were made with **Claude**, including the budget fix, the meal variety rules and the plate drawings. The [original Fulminare version](https://fulmina.re/site/solplate-ayqd) is still online.
-
-## Versions
-
-- **[Submitted version](https://github.com/vcerpasalas/sol-plate/tree/5cb4c19f7b46d97ff79b6768311727ad414c5782).** Sent to the YEL Winter Cohort on December 31, 2026. The demo video shows this version.
-- **Current version.** Updated after the submission with the salary start, both languages and countries, the spending summary, a simpler price screen and realistic shopping amounts.
+I built SolPlate in **Fulminare**, including its structure, screens, design and first calculations. Final corrections were made afterward, including the budget fix, the meal variety rules and the plate drawings. The [original Fulminare version](https://fulmina.re/site/solplate-ayqd) is still online.

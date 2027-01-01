@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import PlateSun from './components/PlateSun.jsx'
 import MealPlate from './components/MealPlate.jsx'
 import NavIcon from './components/NavIcon.jsx'
+import Tour from './components/Tour.jsx'
 import { MoneyField, NumberBox, Stepper } from './components/Fields.jsx'
 import * as C from './lib/calc.js'
 import { applySwaps, swapOptions, swapKey, todayIndex } from './lib/meals.js'
 import { loadData, saveData, clearData, emptyData, viewOf, DEFAULT_PLATE, SPLIT_KEYS, MAX_FOOD_SHARE, COUNTRIES } from './lib/data.js'
 import { texts } from './lib/i18n.js'
+import { TOUR } from './lib/tour.js'
 
 const TABS = ['home', 'salary', 'plan', 'shopping', 'prices']
 const pct = (x) => Math.round(x * 100)
@@ -111,6 +113,17 @@ const platePartsFor = (data, s) => {
   ]
 }
 
+// Short way back to the summary, with the number people care about.
+function BackToSummary({ t, data, plan, go }) {
+  const share = pct((plan.weekly * C.WEEKS_PER_MONTH) / data.salary)
+  return (
+    <button type="button" className="to-summary" onClick={() => go('home')}>
+      <span>{t.backToSummary(share)}</span>
+      <strong>{t.seeSummary} →</strong>
+    </button>
+  )
+}
+
 // ---------- First screen ----------
 
 function Welcome({ t, data, update, b, plan, start }) {
@@ -140,7 +153,7 @@ function Welcome({ t, data, update, b, plan, start }) {
 
 // ---------- Summary ----------
 
-function Home({ t, data, update, plan, go }) {
+function Home({ t, data, update, plan, go, startTour }) {
   if (plan.error) return <CantPlan t={t} plan={plan} go={go} />
   const today = plan.slots[todayIndex() * data.mealsPerDay]
   const spend = C.spendByGroup(plan.shopping)
@@ -151,7 +164,7 @@ function Home({ t, data, update, plan, go }) {
       <h1>{t.doesItFit}</h1>
       <div className="card"><Answer t={t} data={data} update={update} plan={plan} /></div>
 
-      <div className="card">
+      <div className="card" data-tour="summary">
         <h2>{t.where}</h2>
         <p>{t.monthlyUse(t.round(monthly), pct(monthly / data.salary))}</p>
         <div className="money-bar" aria-hidden="true">
@@ -175,6 +188,7 @@ function Home({ t, data, update, plan, go }) {
         <h2>{t.mealTitle(today)}</h2>
       </div>
       <button type="button" className="btn" onClick={() => go('plan')}>{t.seeWeek}</button>
+      <button type="button" className="link center" onClick={startTour}>{t.tourAgain}</button>
     </>
   )
 }
@@ -188,7 +202,7 @@ function Salary({ t, data, update, b, plan, wipe }) {
     <>
       <h1>{t.salaryTitle}</h1>
       <p className="lead">{t.salaryLead}</p>
-      <div className="card">
+      <div className="card" data-tour="split">
         <SalaryField t={t} data={data} update={update} />
         <div className="money-bar split" aria-hidden="true">
           {SPLIT_KEYS.map((k) => <span key={k} className={'s-' + k} style={{ flexGrow: data.split[k] }} />)}
@@ -269,7 +283,7 @@ function Plan({ t, data, update, plan, go, openSettings }) {
       {plan.error ? <CantPlan t={t} plan={plan} /> : (
         <>
           <p className="lead">{t.weekLead}</p>
-          <div className="day-strip" role="group" aria-label={t.chooseDay}>
+          <div className="day-strip" data-tour="days" role="group" aria-label={t.chooseDay}>
             {t.days.map((d, n) => (
               <button key={d} type="button" className={'day-chip' + (n === day ? ' on' : '')} aria-pressed={n === day} onClick={() => { setDay(n); setSheet(null) }}>
                 {d}{n === todayIndex() && <span className="day-today">{t.todayTag}</span>}
@@ -288,7 +302,7 @@ function Plan({ t, data, update, plan, go, openSettings }) {
                 <p className="muted">{t.meal(m + 1)}</p>
                 <MealPlate parts={platePartsFor(data, s)} size={290} label={t.mealTitle(s)} />
                 <h2>{t.mealTitle(s)}</h2>
-                <div className="food-taps">
+                <div className="food-taps" data-tour={m === 0 ? 'swap' : undefined}>
                   {C.ROLES.map((role) => {
                     const open = sheet?.i === i && sheet.role === role
                     return (
@@ -371,7 +385,7 @@ function Shopping({ t, data, update, plan, go }) {
     <>
       <h1>{t.shopTitle}</h1>
       <p className="lead">{t.shopLead(data.people)}</p>
-      <div className="card">
+      <div className="card" data-tour="list">
         {C.GROUPS.map((g) => (
           <section key={g}>
             <h2 className={'list-head g-' + g}>{t.groups[g]}</h2>
@@ -467,7 +481,7 @@ function Prices({ t, data, update, plan }) {
           <section key={g}>
             <h2 className={'list-head g-' + g}>{t.groups[g]}</h2>
             {data.foods.filter((f) => f.group === g).map((f) => (
-              <div className="price-row" key={f.id}>
+              <div className="price-row" data-tour={f.id === 'v-zanahoria' ? 'price' : undefined} key={f.id}>
                 <span>{t.name(f)}<span className="small muted">{f.sample ? t.estimateTag : t.yoursTag}</span></span>
                 <NumberBox
                   key={data.country} id={`price-${f.id}`} label={`${t.name(f)}, ${t.symbol} / ${t.unit}`} before={t.symbol} after={`/${t.unit}`}
@@ -508,6 +522,7 @@ export default function App() {
   const [saved, setSaved] = useState(() => loadData() || emptyData())
   const [tab, setTab] = useState('home')
   const [openSettings, setOpenSettings] = useState(false)
+  const [step, setStep] = useState(null) // tour step, or null when it is closed
   useEffect(() => saveData(saved), [saved])
 
   const data = useMemo(() => viewOf(saved), [saved])
@@ -527,7 +542,13 @@ export default function App() {
     setTab(id)
     window.scrollTo(0, 0)
   }
-  const start = (id, settings) => { update({ setupDone: true }); go(id, settings) }
+  const showStep = (n) => { setStep(n); go(TOUR[n].tab) }
+  const endTour = () => { setStep(null); update({ tourDone: true }) }
+  const start = (id, settings) => {
+    update({ setupDone: true })
+    if (!settings && !saved.tourDone && !plan.error) showStep(0)
+    else go(id, settings)
+  }
   const wipe = () => {
     if (!window.confirm(t.wipeAsk)) return
     clearData()
@@ -537,15 +558,17 @@ export default function App() {
 
   const Screen = SCREENS[tab]
   const common = { t, data, update, b, plan, go }
+  const touring = step !== null
   return (
     <div className={'app' + (saved.setupDone ? '' : ' setup')}>
-      <Header t={t} data={data} update={update} />
-      <main id="main">
-        {saved.setupDone ? <Screen {...common} openSettings={openSettings} wipe={wipe} /> : <Welcome {...common} start={start} />}
+      <div inert={touring}><Header t={t} data={data} update={update} /></div>
+      <main id="main" inert={touring}>
+        {saved.setupDone ? <Screen {...common} openSettings={openSettings} wipe={wipe} startTour={() => showStep(0)} /> : <Welcome {...common} start={start} />}
+        {saved.setupDone && tab !== 'home' && !plan.error && <BackToSummary {...common} />}
         <p className="disclaimer">{t.disclaimer}</p>
       </main>
       {saved.setupDone && (
-        <nav className="bottom">
+        <nav className="bottom" inert={touring}>
           {TABS.map((id) => (
             <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
               <NavIcon name={id} />{t.nav[id]}
@@ -553,6 +576,7 @@ export default function App() {
           ))}
         </nav>
       )}
+      {touring && <Tour t={t} step={step} onStep={showStep} onEnd={endTour} />}
     </div>
   )
 }
