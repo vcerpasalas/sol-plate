@@ -62,7 +62,7 @@ Planned improvements:
 ## Privacy and limits
 
 - There is no login or server. Data stays in your browser.
-- Portions are also estimates. A nutrition professional has not reviewed them yet.
+- Portions are starting estimates. The next step is to review them with a nutrition professional.
 - Costs cover ingredients only. Oil, seasoning and cooking gas are not included.
 - The app has not been tested in a pilot.
 - SolPlate offers general guidance. It is not medical or financial advice and does not replace a nutrition professional.
