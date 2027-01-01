@@ -16,7 +16,9 @@ By **Valeria Cerpa Salas**. Made for the Youth Economy Lab Winter Cohort 2026/27
 
 ## The problem
 
-I left a visit to my nutritionist knowing what belonged on my plate, but not how to make my salary cover it. The gap is common. About 34% of people in Peru could not afford a healthy diet in 2022, according to a [CGIAR nutrition profile](https://cgspace.cgiar.org/server/api/core/bitstreams/a8347313-2d1e-4b3e-9d0c-946b91d6ff61/content).
+In 2026 I visited my nutritionist and left knowing what belonged on my plate, but not how to make my salary cover it. Knowing what to eat is one step. Turning it into a week of meals with local prices, on a salary that also has to pay for rent and transport, is another. SolPlate was built to connect those two steps.
+
+The gap is common. About 34% of people in Peru could not afford a healthy diet in 2022, according to a [CGIAR nutrition profile](https://cgspace.cgiar.org/server/api/core/bitstreams/a8347313-2d1e-4b3e-9d0c-946b91d6ff61/content).
 
 ## How to use it
 
