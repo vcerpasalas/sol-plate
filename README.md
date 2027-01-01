@@ -4,9 +4,7 @@
 
 SolPlate is a weekly meal planner that starts from your salary. It turns a balanced plate into a plan and a shopping list you can pay for, in English or Spanish and in Peruvian soles or US dollars.
 
-### [Open the live app](https://vcerpasalas.github.io/sol-plate/)
-
-https://vcerpasalas.github.io/sol-plate/
+**Live app:** https://vcerpasalas.github.io/sol-plate/
 
 By **Valeria Cerpa Salas**, Arequipa, Peru. Made for the Youth Economy Lab Winter Cohort 2026/27, Track F, Idea to Investor.
 
@@ -18,7 +16,7 @@ By **Valeria Cerpa Salas**, Arequipa, Peru. Made for the Youth Economy Lab Winte
 
 ## The problem
 
-I left a visit to my nutritionist knowing what belonged on my plate, but not how to make my salary cover it. The gap is common. About 34% of people in Peru could not afford a healthy diet in 2022, according to a CGIAR nutrition profile.
+I left a visit to my nutritionist knowing what belonged on my plate, but not how to make my salary cover it. The gap is common. About 34% of people in Peru could not afford a healthy diet in 2022, according to a [CGIAR nutrition profile](https://cgspace.cgiar.org/server/api/core/bitstreams/a8347313-2d1e-4b3e-9d0c-946b91d6ff61/content).
 
 ## How to use it
 
@@ -26,11 +24,12 @@ I left a visit to my nutritionist knowing what belonged on my plate, but not how
 2. See right away if a balanced week fits. If it does not, SolPlate shows the gap and the share of your salary that would cover it.
 3. Tap **Plan my week**. A six-step tour shows you around the first time, and you can skip it.
 4. Swap what you do not like, take the shopping list with you and return to the summary to see how much of your salary goes to food.
+5. The app remembers your answers in your browser. Tap **Start over** in the summary to clear them.
 
 ## What it does
 
 - **Salary first.** Shows the food budget by month and by week, and lets you split the rest between housing, transport and savings.
-- **Balanced plate.** Uses half vegetables, a quarter protein and a quarter carbohydrates, based on guidance from the Ministry of Health of Peru. The shares can be changed.
+- **Balanced plate.** Uses half vegetables, a quarter protein and a quarter carbohydrates, based on [guidance from the Ministry of Health of Peru](https://www.gob.pe/institucion/minsa/noticias/1265287-minsa-impulsa-y-promueve-una-alimentacion-saludable-para-prevenir-enfermedades). The shares can be changed.
 - **Where the money goes.** Compares what each part of the plate costs with the space it takes, so you know where a swap helps most.
 - **Weekly variety.** Aims for fish, beans or lentils and at least three vegetable colors a day, with limits on red meat and repeated proteins.
 - **Swaps, allergies and dislikes.** Shows the new weekly cost before you choose. Foods you leave out never appear.
@@ -63,14 +62,14 @@ Planned improvements:
 ## Privacy and limits
 
 - There is no login or server. Data stays in your browser.
-- The starting prices are estimates, not current market prices.
+- Portions are also estimates. A nutrition professional has not reviewed them yet.
 - Costs cover ingredients only. Oil, seasoning and cooking gas are not included.
 - The app has not been tested in a pilot.
 - SolPlate offers general guidance. It is not medical or financial advice and does not replace a nutrition professional.
 
 ## Next steps
 
-- Bring in real and dated local prices, as described above
+- Review portions with a nutrition professional
 - Turn a nutritionist's notes into plan preferences
 - Run a pilot in Arequipa with nutritionists and users
 
@@ -92,6 +91,7 @@ npm run build    # write the site to docs/
 | `src/lib/data.js` | Food list, estimated prices by country and saved data |
 | `src/lib/i18n.js` | English and Spanish texts, money and amounts |
 | `src/components/MealPlate.jsx` | Illustrated plate |
+| `src/components/Tour.jsx` | Guided tour |
 | `tests/` | Planner tests |
 
 ## How it was built

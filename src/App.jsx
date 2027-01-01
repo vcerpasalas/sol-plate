@@ -153,7 +153,7 @@ function Welcome({ t, data, update, b, plan, start }) {
 
 // ---------- Summary ----------
 
-function Home({ t, data, update, plan, go, startTour }) {
+function Home({ t, data, update, plan, go, startTour, wipe }) {
   if (plan.error) return <CantPlan t={t} plan={plan} go={go} />
   const today = plan.slots[todayIndex() * data.mealsPerDay]
   const spend = C.spendByGroup(plan.shopping)
@@ -162,6 +162,10 @@ function Home({ t, data, update, plan, go, startTour }) {
   return (
     <>
       <h1>{t.doesItFit}</h1>
+      <div className="based-on">
+        <span className="muted">{t.basedOn(t.round(data.salary))}</span>
+        <button type="button" className="btn secondary small-btn" onClick={wipe}>↺ {t.startOver}</button>
+      </div>
       <div className="card"><Answer t={t} data={data} update={update} plan={plan} /></div>
 
       <div className="card" data-tour="summary">
